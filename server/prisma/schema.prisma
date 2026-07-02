@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id
+  username  String   @unique
+  createdAt DateTime @default(now())
+  messages  Message[] @relation("UserMessages")
+
+  @@map("users")
+}
+
+model Group {
+  id        String   @id
+  name      String   @unique
+  createdAt DateTime @default(now())
+  messages  Message[]
+
+  @@map("groups")
+}
+
+model Message {
+  id        String   @id
+  createdAt DateTime @default(now())
+
+  senderId  String
+  sender    User     @relation("UserMessages", fields: [senderId], references: [id])
+
+  // Private: targetUserId is set, groupId is null
+  targetUserId String? 
+
+  // Group: groupId is set
+  groupId   String?
+  group     Group?   @relation(fields: [groupId], references: [id])
+
+  content   String
+
+  @@index([senderId, createdAt])
+  @@index([targetUserId, createdAt])
+  @@index([groupId, createdAt])
+
+  @@map("messages")
+}
+
